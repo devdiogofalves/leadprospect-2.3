@@ -1,0 +1,17 @@
+[Unit]
+Description=Consulta CNPJ (plataforma consulta.contatte.com.br)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/cnpj-api
+Environment="SUPABASE_URL=https://prospecta.contatte.com.br"
+Environment="SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJFUzI1NiIsImtpZCI6Ijc1MWM3NWJhLTIwYTUtNGM0Yi05ZmM1LTQyYjI0OTI2M2FiMiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoic2VydmljZV9yb2xlIiwiaXNzIjoic3VwYWJhc2UiLCJpYXQiOjE3OTUxMTY1NDUsImV4cCI6MjExMDQ3NjU0NX0.mDindQCliP6F2kKYIN0RBNg9C9aY3RhXK0HOLI_sc8ooF3Ul_W19G0LS8HzAJ0cvjevsEaa_3JVfmAzG6NsjJA"
+Environment="CNPJ_INTERNAL_TOKEN=e5796439d760f71fc98918ade0c65607cba5243288f8bca417794d41531fc9a3"
+Environment="CONSULTA_AUTH_SECRET=aa1523ea1a602abb56f46b1f155d18c92eaf264d4fd3a36738e6b150c584d09d
+ExecStart=/opt/cnpj-api/.venv/bin/python -m uvicorn api_lite:app --host 0.0.0.0 --port 8099
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

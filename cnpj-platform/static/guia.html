@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guia de Campos — CNPJ API Lite</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; color: #222; min-height: 100vh; }
+
+    header {
+      background: #1a3c5e; color: #fff; padding: 16px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    header h1 { font-size: 1.3rem; font-weight: 600; }
+    header p  { font-size: 0.8rem; opacity: 0.65; margin-top: 2px; }
+    header nav { display: flex; gap: 20px; }
+    header nav a { color: rgba(255,255,255,.6); font-size: 0.8rem; text-decoration: none; }
+    header nav a:hover { color: #fff; }
+    header nav a.active { color: #fff; font-weight: 600; }
+
+    .container { max-width: 900px; margin: 0 auto; padding: 32px 16px; }
+
+    h2 {
+      font-size: 1rem; font-weight: 700; color: #1a3c5e;
+      text-transform: uppercase; letter-spacing: 1px;
+      margin: 32px 0 12px;
+      padding-bottom: 8px; border-bottom: 2px solid #e0e6ed;
+    }
+    h2:first-of-type { margin-top: 0; }
+
+    p { font-size: 0.9rem; color: #444; line-height: 1.6; margin-bottom: 12px; }
+
+    .card {
+      background: #fff; border-radius: 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.08);
+      margin-bottom: 24px; overflow: hidden;
+    }
+    .card-title {
+      background: #f5f7fa; padding: 12px 20px;
+      font-size: 0.75rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 1px; color: #1a3c5e;
+      border-bottom: 2px solid #e8edf2;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+    thead th {
+      text-align: left; padding: 9px 16px;
+      background: #f9fafc; color: #666;
+      font-size: 0.72rem; text-transform: uppercase; letter-spacing: .5px;
+      border-bottom: 1px solid #e8edf2;
+    }
+    tbody td { padding: 9px 16px; border-top: 1px solid #f0f0f0; vertical-align: top; }
+    tbody tr:hover td { background: #fafbfc; }
+    td.field { font-family: monospace; color: #1a3c5e; white-space: nowrap; font-size: 0.83rem; }
+    td.type  { color: #888; white-space: nowrap; }
+    td.desc  { color: #333; line-height: 1.5; }
+
+    .badge-example {
+      display: inline-block; padding: 2px 8px; border-radius: 20px;
+      font-size: 0.75rem; font-weight: 600; margin: 1px;
+    }
+    .ativa   { background: #d4edda; color: #155724; }
+    .inativa { background: #f8d7da; color: #721c24; }
+    .outra   { background: #fff3cd; color: #856404; }
+
+    .intro-box {
+      background: #e8f0fe; border-left: 4px solid #1a3c5e;
+      border-radius: 0 8px 8px 0; padding: 14px 18px;
+      font-size: 0.88rem; color: #1a3c5e; margin-bottom: 24px; line-height: 1.6;
+    }
+
+    .cnpj-struct {
+      display: flex; gap: 0; margin: 12px 0 20px; font-family: monospace;
+      font-size: 0.95rem; flex-wrap: wrap;
+    }
+    .cnpj-part {
+      padding: 10px 14px; text-align: center;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .cnpj-part span { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+    .p1 { background: #1a3c5e; color: #fff; border-radius: 6px 0 0 6px; }
+    .p2 { background: #24527f; color: #fff; }
+    .p3 { background: #2e6aa0; color: #fff; border-radius: 0 6px 6px 0; }
+
+    code {
+      background: #f0f2f5; padding: 2px 6px; border-radius: 4px;
+      font-size: 0.85rem; color: #c0392b;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>CNPJ API Lite</h1>
+    <p>Dados abertos da Receita Federal — uso local</p>
+  </div>
+  <nav>
+    <a href="/">Consulta</a>
+    <a href="/guia.html" class="active">Guia</a>
+    <a href="/docs" target="_blank">API Docs</a>
+  </nav>
+</header>
+
+<div class="container">
+
+  <div class="intro-box">
+    Os dados são extraídos diretamente do cadastro público da <strong>Receita Federal do Brasil</strong> e atualizados mensalmente.
+    Esta página explica o significado de cada campo exibido nas consultas.
+  </div>
+
+  <!-- CNPJ Structure -->
+  <h2>Estrutura do CNPJ</h2>
+  <p>O CNPJ tem 14 dígitos divididos em três partes:</p>
+  <div class="cnpj-struct">
+    <div class="cnpj-part p1"><strong>00.000.000</strong><span>Raiz (8 dígitos)<br>Identifica a empresa</span></div>
+    <div class="cnpj-part p2"><strong>/0001</strong><span>Ordem (4 dígitos)<br>Identifica o estabelecimento</span></div>
+    <div class="cnpj-part p3"><strong>-00</strong><span>Dígitos verificadores<br>Validação matemática</span></div>
+  </div>
+  <p>A raiz <code>00.000.000</code> corresponde à empresa (razão social, sócios, etc.). O sufixo <code>/0001</code> é a matriz; filiais têm <code>/0002</code>, <code>/0003</code>, etc.</p>
+
+  <!-- Identificação -->
+  <h2>Identificação</h2>
+  <div class="card">
+    <div class="card-title">Empresa / Estabelecimento</div>
+    <table>
+      <thead><tr><th>Campo</th><th>Tipo</th><th>Descrição</th></tr></thead>
+      <tbody>
+        <tr><td class="field">cnpj_basico</td><td class="type">texto</td><td class="desc">Raiz do CNPJ (8 dígitos) — identifica a empresa juridicamente</td></tr>
+        <tr><td class="field">razao_social</td><td class="type">texto</td><td class="desc">Nome oficial da empresa registrado na Receita Federal</td></tr>
+        <tr><td class="field">nome_fantasia</td><td class="type">texto</td><td class="desc">Nome comercial usado pelo estabelecimento (pode ser diferente da razão social ou estar vazio)</td></tr>
+        <tr><td class="field">situacao_cadastral</td><td class="type">código</td><td class="desc">
+          Status atual do estabelecimento:
+          <span class="badge-example ativa">02 — Ativa</span>
+          <span class="badge-example outra">03 — Suspensa</span>
+          <span class="badge-example outra">04 — Inapta</span>
+          <span class="badge-example inativa">08 — Baixada</span>
+          <span class="badge-example inativa">01 — Nula</span>
+        </td></tr>
+        <tr><td class="field">data_situacao_cadastral</td><td class="type">data</td><td class="desc">Data da última alteração de situação cadastral (formato AAAAMMDD)</td></tr>
+        <tr><td class="field">motivo_situacao_cadastral</td><td class="type">código</td><td class="desc">Motivo da situação atual (ex: baixa por encerramento, suspensão por irregularidade fiscal)</td></tr>
+        <tr><td class="field">data_de_inicio_da_atividade</td><td class="type">data</td><td class="desc">Data de abertura do estabelecimento</td></tr>
+        <tr><td class="field">identificador_matriz_filial</td><td class="type">código</td><td class="desc"><code>1</code> = Matriz &nbsp; <code>2</code> = Filial</td></tr>
+        <tr><td class="field">porte_da_empresa</td><td class="type">código</td><td class="desc"><code>00</code> Não informado · <code>01</code> Micro Empresa · <code>03</code> Empresa de Pequeno Porte · <code>05</code> Demais</td></tr>
+        <tr><td class="field">ente_federativo_responsavel</td><td class="type">texto</td><td class="desc">Preenchido apenas para órgãos públicos (município, estado ou União responsável)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Natureza & Atividade -->
+  <h2>Natureza &amp; Atividade</h2>
+  <div class="card">
+    <div class="card-title">Classificação e CNAE</div>
+    <table>
+      <thead><tr><th>Campo</th><th>Tipo</th><th>Descrição</th></tr></thead>
+      <tbody>
+        <tr><td class="field">natureza_juridica</td><td class="type">código</td><td class="desc">Forma de constituição da empresa (ex: 2062 = Sociedade Empresária Limitada, 1244 = Empresa Pública)</td></tr>
+        <tr><td class="field">cnae_fiscal_principal</td><td class="type">código</td><td class="desc">Código CNAE (Classificação Nacional de Atividades Econômicas) da atividade principal do estabelecimento. 7 dígitos no formato <code>XXXXXX-X</code></td></tr>
+        <tr><td class="field">cnae_fiscal_secundaria</td><td class="type">texto</td><td class="desc">Lista de atividades econômicas secundárias exercidas pelo estabelecimento, separadas por vírgula</td></tr>
+        <tr><td class="field">capital_social</td><td class="type">valor</td><td class="desc">Capital social declarado pela empresa em reais (pode estar desatualizado)</td></tr>
+        <tr><td class="field">qualificacao_do_responsavel</td><td class="type">código</td><td class="desc">Qualificação do responsável legal perante a Receita Federal</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Endereço -->
+  <h2>Endereço</h2>
+  <div class="card">
+    <div class="card-title">Localização do Estabelecimento</div>
+    <table>
+      <thead><tr><th>Campo</th><th>Tipo</th><th>Descrição</th></tr></thead>
+      <tbody>
+        <tr><td class="field">tipo_de_logradouro</td><td class="type">texto</td><td class="desc">Tipo (ex: RUA, AV, ALAMEDA, RODOVIA)</td></tr>
+        <tr><td class="field">logradouro</td><td class="type">texto</td><td class="desc">Nome da rua / avenida</td></tr>
+        <tr><td class="field">numero</td><td class="type">texto</td><td class="desc">Número do endereço</td></tr>
+        <tr><td class="field">complemento</td><td class="type">texto</td><td class="desc">Complemento (sala, andar, bloco, etc.)</td></tr>
+        <tr><td class="field">bairro</td><td class="type">texto</td><td class="desc">Bairro</td></tr>
+        <tr><td class="field">cep</td><td class="type">texto</td><td class="desc">CEP com 8 dígitos</td></tr>
+        <tr><td class="field">municipio</td><td class="type">código</td><td class="desc">Código IBGE do município</td></tr>
+        <tr><td class="field">uf</td><td class="type">texto</td><td class="desc">Sigla do estado (ex: SP, RJ, MG)</td></tr>
+        <tr><td class="field">correio_eletronico</td><td class="type">texto</td><td class="desc">E-mail declarado pelo estabelecimento (nem sempre está preenchido)</td></tr>
+        <tr><td class="field">pais</td><td class="type">código</td><td class="desc">Código do país para empresas estrangeiras (normalmente vazio para empresas nacionais)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Simples Nacional -->
+  <h2>Simples Nacional &amp; MEI</h2>
+  <div class="card">
+    <div class="card-title">Regime Tributário Simplificado</div>
+    <table>
+      <thead><tr><th>Campo</th><th>Tipo</th><th>Descrição</th></tr></thead>
+      <tbody>
+        <tr><td class="field">opcao_pelo_simples</td><td class="type">S/N</td><td class="desc"><code>S</code> = empresa optante pelo Simples Nacional · <code>N</code> = não optante</td></tr>
+        <tr><td class="field">data_opcao_simples</td><td class="type">data</td><td class="desc">Data de entrada no Simples Nacional</td></tr>
+        <tr><td class="field">data_exclusao_simples</td><td class="type">data</td><td class="desc">Data de saída do Simples Nacional (vazio se ainda optante)</td></tr>
+        <tr><td class="field">opcao_pelo_mei</td><td class="type">S/N</td><td class="desc"><code>S</code> = Microempreendedor Individual ativo · <code>N</code> = não MEI</td></tr>
+        <tr><td class="field">data_opcao_mei</td><td class="type">data</td><td class="desc">Data de início como MEI</td></tr>
+        <tr><td class="field">data_exclusao_mei</td><td class="type">data</td><td class="desc">Data de encerramento do MEI (vazio se ainda ativo)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Quadro Societário -->
+  <h2>Quadro Societário</h2>
+  <div class="card">
+    <div class="card-title">Sócios e Representantes</div>
+    <table>
+      <thead><tr><th>Campo</th><th>Tipo</th><th>Descrição</th></tr></thead>
+      <tbody>
+        <tr><td class="field">identificador_de_socio</td><td class="type">código</td><td class="desc"><code>1</code> = Pessoa Jurídica · <code>2</code> = Pessoa Física · <code>3</code> = Estrangeiro</td></tr>
+        <tr><td class="field">nome_do_socio</td><td class="type">texto</td><td class="desc">Nome completo do sócio ou razão social da empresa sócia</td></tr>
+        <tr><td class="field">cnpj_ou_cpf_do_socio</td><td class="type">texto</td><td class="desc">CPF (PF) ou CNPJ (PJ) do sócio — pode estar mascarado por privacidade</td></tr>
+        <tr><td class="field">qualificacao_do_socio</td><td class="type">código</td><td class="desc">Papel do sócio na empresa (ex: 49 = Sócio-Administrador, 22 = Sócio)</td></tr>
+        <tr><td class="field">data_de_entrada_sociedade</td><td class="type">data</td><td class="desc">Data em que o sócio entrou na sociedade</td></tr>
+        <tr><td class="field">faixa_etaria</td><td class="type">código</td><td class="desc">Faixa etária do sócio pessoa física: <code>1</code> 0–12 · <code>2</code> 13–20 · <code>3</code> 21–30 · <code>4</code> 31–40 · <code>5</code> 41–50 · <code>6</code> 51–60 · <code>7</code> 61–70 · <code>8</code> 71–80 · <code>9</code> 80+</td></tr>
+        <tr><td class="field">representante_legal</td><td class="type">texto</td><td class="desc">CPF do representante legal (quando o sócio for PJ ou estrangeiro)</td></tr>
+        <tr><td class="field">nome_do_representante</td><td class="type">texto</td><td class="desc">Nome do representante legal da PJ sócia</td></tr>
+        <tr><td class="field">qualificacao_do_representante_legal</td><td class="type">código</td><td class="desc">Qualificação do representante legal perante a Receita</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- API Endpoints -->
+  <h2>Endpoints da API</h2>
+  <div class="card">
+    <div class="card-title">Referência Rápida</div>
+    <table>
+      <thead><tr><th>Método</th><th>Endpoint</th><th>Descrição</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="type">GET</td>
+          <td class="field">/api/cnpj/{cnpj}</td>
+          <td class="desc">Retorna todos os dados de um CNPJ completo (14 dígitos)</td>
+        </tr>
+        <tr>
+          <td class="type">GET</td>
+          <td class="field">/api/search</td>
+          <td class="desc">Busca avançada com filtros: <code>nome</code>, <code>cnpj</code>, <code>socio</code>, <code>uf</code>, <code>situacao</code>, <code>cnae</code>, <code>page</code>, <code>order_by</code></td>
+        </tr>
+        <tr>
+          <td class="type">GET</td>
+          <td class="field">/api/cnaes</td>
+          <td class="desc">Lista todos os CNAEs disponíveis com código e descrição</td>
+        </tr>
+        <tr>
+          <td class="type">GET</td>
+          <td class="field">/docs</td>
+          <td class="desc">Documentação interativa Swagger UI (FastAPI)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Login — Consulta CNPJ</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif;background:#0f172a;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{background:#fff;border-radius:14px;padding:36px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.logo{text-align:center;margin-bottom:28px}
+.logo h1{font-size:1.4rem;color:#1a3c5e}
+.logo p{font-size:.85rem;color:#64748b;margin-top:4px}
+label{display:block;font-size:.85rem;font-weight:600;color:#334155;margin:16px 0 6px}
+input{width:100%;padding:12px 14px;border:1px solid #cbd5e1;border-radius:8px;font-size:1rem;outline:none}
+input:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+button{width:100%;margin-top:24px;padding:13px;border:0;border-radius:8px;background:#2563eb;color:#fff;font-size:1rem;font-weight:600;cursor:pointer}
+button:hover{background:#1d4ed8}
+button:disabled{opacity:.6;cursor:wait}
+.err{margin-top:14px;padding:10px;border-radius:8px;background:#fee2e2;color:#b91c1c;font-size:.85rem;display:none}
+.foot{text-align:center;margin-top:20px;font-size:.75rem;color:#94a3b8}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo"><h1>Consulta CNPJ</h1><p>Contatte · Acesso restrito</p></div>
+  <form id="f">
+    <label for="u">Usuário</label>
+    <input id="u" type="text" autocomplete="username" required placeholder="Seu usuário" />
+    <label for="p">Senha</label>
+    <input id="p" type="password" autocomplete="current-password" required placeholder="Sua senha" />
+    <button type="submit" id="b">Entrar</button>
+    <div class="err" id="e"></div>
+  </form>
+  <div class="foot">LeadsProspect · consulta.contatte.com.br</div>
+</div>
+<script>
+document.getElementById('f').addEventListener('submit', async function(ev){
+  ev.preventDefault();
+  const b=document.getElementById('b'), e=document.getElementById('e');
+  b.disabled=true; b.textContent='Entrando...'; e.style.display='none';
+  try{
+    const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({usuario:document.getElementById('u').value,senha:document.getElementById('p').value})});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.detail||'Falha no login');
+    location.href='/';
+  }catch(err){
+    e.textContent=err.message; e.style.display='block';
+    b.disabled=false; b.textContent='Entrar';
+  }
+});
+</script>
+</body>
+</html>

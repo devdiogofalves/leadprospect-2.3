@@ -1,0 +1,1920 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LeadsProspect — Captura de Leads B2B com Disparo Automático</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary: #00f0ff;
+            --secondary: #7b2fff;
+            --accent: #ff00aa;
+            --dark: #0a0a0f;
+            --darker: #050508;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--darker);
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--darker); }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(var(--primary), var(--secondary));
+            border-radius: 3px;
+        }
+
+        /* ========== PROGRESS BAR ========== */
+        .progress-bar {
+            position: fixed;
+            top: 0; left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+            z-index: 9999;
+            transition: width 0.1s;
+        }
+
+        /* ========== NAVIGATION ========== */
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 1000;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(5, 5, 8, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0, 240, 255, 0.1);
+            transform: translateY(-100%);
+            opacity: 0;
+            animation: slideDown 1s ease forwards 0.5s;
+        }
+
+        @keyframes slideDown {
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px; left: 0;
+            width: 0; height: 2px;
+            background: var(--primary);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active { color: var(--primary); }
+
+        .nav-links a.btn-access {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--primary);
+            border-radius: 20px;
+            color: var(--primary);
+            font-weight: 700;
+        }
+        .nav-links a.btn-access::after { display: none; }
+        .nav-links a.btn-access:hover { background: var(--primary); color: #050508; }
+
+        .nav-links a:hover::after,
+        .nav-links a.active::after { width: 100%; }
+
+        .menu-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            z-index: 1001;
+            background: none;
+            border: none;
+            padding: 4px;
+        }
+
+        .menu-toggle span {
+            width: 25px; height: 2px;
+            background: var(--primary);
+            transition: all 0.3s;
+            display: block;
+        }
+
+        /* ========== CANVAS BG ========== */
+        #matrix-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -2;
+            opacity: 0.18;
+        }
+
+        /* ========== PARTICLES ========== */
+        .particles {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 3px; height: 3px;
+            background: var(--primary);
+            border-radius: 50%;
+            opacity: 0;
+            animation: float-particle 12s infinite;
+        }
+
+        @keyframes float-particle {
+            0% { opacity: 0; transform: translateY(100vh) scale(0); }
+            10% { opacity: 0.7; }
+            90% { opacity: 0.4; }
+            100% { opacity: 0; transform: translateY(-100vh) scale(1.5); }
+        }
+
+        /* ========== HERO ========== */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            opacity: 0;
+            transform: translateY(100px);
+            transition: all 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-content.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .hero h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2.8rem, 11vw, 9rem);
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #fff 0%, var(--primary) 50%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: glow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 20px rgba(0, 240, 255, 0.3)); }
+            to { filter: drop-shadow(0 0 60px rgba(123, 47, 255, 0.6)); }
+        }
+
+        .hero .subtitle {
+            font-size: clamp(0.95rem, 2.5vw, 1.5rem);
+            color: rgba(255,255,255,0.6);
+            margin-bottom: 3rem;
+            font-weight: 300;
+            padding: 0 1rem;
+        }
+
+        .hero .subtitle span {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* Hero typing cursor */
+        .hero-tagline {
+            font-size: clamp(1rem, 2vw, 1.3rem);
+            color: rgba(255,255,255,0.4);
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(0.7rem, 1.5vw, 0.95rem);
+            letter-spacing: 4px;
+            margin-bottom: 2rem;
+            text-transform: uppercase;
+        }
+
+        .typing-text {
+            color: var(--primary);
+            border-right: 2px solid var(--primary);
+            animation: blink 0.8s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { border-color: var(--primary); }
+            50% { border-color: transparent; }
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            animation: bounce 2s infinite;
+        }
+
+        .scroll-indicator span {
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.4);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .scroll-indicator .mouse {
+            width: 22px; height: 36px;
+            border: 2px solid rgba(0,240,255,0.4);
+            border-radius: 12px;
+            position: relative;
+        }
+
+        .scroll-indicator .mouse::before {
+            content: '';
+            position: absolute;
+            top: 6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 3px; height: 6px;
+            background: var(--primary);
+            border-radius: 2px;
+            animation: scrollWheel 2s infinite;
+        }
+
+        @keyframes scrollWheel {
+            0%, 100% { opacity: 1; top: 6px; }
+            50% { opacity: 0; top: 18px; }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(10px); }
+        }
+
+        /* ========== REVEAL ANIMATIONS ========== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(60px);
+            transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        .reveal-left {
+            opacity: 0;
+            transform: translateX(-80px);
+            transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal-left.visible { opacity: 1; transform: translateX(0); }
+
+        .reveal-right {
+            opacity: 0;
+            transform: translateX(80px);
+            transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal-right.visible { opacity: 1; transform: translateX(0); }
+
+        .reveal-scale {
+            opacity: 0;
+            transform: scale(0.85);
+            transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal-scale.visible { opacity: 1; transform: scale(1); }
+
+        /* ========== SERVICES SCROLLYTELLING ========== */
+        .services-section {
+            min-height: 320vh;
+            position: relative;
+        }
+
+        .services-sticky {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 1rem;
+        }
+
+        /* Service card wrapper — holds canvas + content */
+        .service-card {
+            position: absolute;
+            width: 92%;
+            max-width: 960px;
+            background: rgba(5, 5, 10, 0.75);
+            border: 1px solid rgba(0, 240, 255, 0.15);
+            border-radius: 24px;
+            backdrop-filter: blur(24px);
+            opacity: 0;
+            transform: translateY(110vh) scale(0.9) rotateX(8deg);
+            transition: all 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+            overflow: hidden;
+            perspective: 1000px;
+        }
+
+        .service-card.active {
+            opacity: 1;
+            transform: translateY(0) scale(1) rotateX(0deg);
+        }
+
+        .service-card.passed {
+            opacity: 0;
+            transform: translateY(-110vh) scale(0.9) rotateX(-8deg);
+        }
+
+        /* Animated border glow */
+        .service-card::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 26px;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.6s;
+        }
+
+        .service-card[data-service="1"]::before { background: linear-gradient(135deg, #f59e0b, #ef4444, #f59e0b); }
+        .service-card[data-service="2"]::before { background: linear-gradient(135deg, #ec4899, #a855f7, #ec4899); }
+        .service-card[data-service="3"]::before { background: linear-gradient(135deg, #00f0ff, #7b2fff, #00f0ff); }
+        .service-card[data-service="4"]::before { background: linear-gradient(135deg, #00ff88, #00f0ff, #00ff88); }
+        .service-card[data-service="5"]::before { background: linear-gradient(135deg, #ff00aa, #7b2fff, #ff00aa); }
+
+        .service-card.active::before { opacity: 0.6; }
+
+        /* Canvas inside each card */
+        .service-canvas-wrap {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+        }
+
+        .service-canvas-wrap canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Dark overlay so text stays readable */
+        .service-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(120deg, rgba(5,5,10,0.92) 0%, rgba(5,5,10,0.6) 60%, rgba(5,5,10,0.3) 100%);
+            z-index: 1;
+        }
+
+        /* Card content sits above canvas */
+        .service-content {
+            position: relative;
+            z-index: 2;
+            padding: 2.5rem 2.2rem;
+        }
+
+        .service-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+            flex-wrap: wrap;
+        }
+
+        .service-icon {
+            width: 64px; height: 64px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            flex-shrink: 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .service-card[data-service="1"] .service-icon { background: linear-gradient(135deg, rgba(245,158,11,0.25), rgba(239,68,68,0.25)); border: 1px solid rgba(245,158,11,0.4); }
+        .service-card[data-service="2"] .service-icon { background: linear-gradient(135deg, rgba(236,72,153,0.25), rgba(168,85,247,0.25)); border: 1px solid rgba(236,72,153,0.4); }
+        .service-card[data-service="3"] .service-icon { background: linear-gradient(135deg, rgba(0,240,255,0.2), rgba(123,47,255,0.2)); border: 1px solid rgba(0,240,255,0.4); }
+        .service-card[data-service="4"] .service-icon { background: linear-gradient(135deg, rgba(0,255,136,0.2), rgba(0,240,255,0.2)); border: 1px solid rgba(0,255,136,0.4); }
+        .service-card[data-service="5"] .service-icon { background: linear-gradient(135deg, rgba(255,0,170,0.2), rgba(123,47,255,0.2)); border: 1px solid rgba(255,0,170,0.4); }
+
+        .service-card h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1.1rem, 3.5vw, 1.9rem);
+        }
+
+        .service-card[data-service="1"] h3 { background: linear-gradient(135deg, #fbbf24, #f87171); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .service-card[data-service="2"] h3 { background: linear-gradient(135deg, #f472b6, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .service-card[data-service="3"] h3 { background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .service-card[data-service="4"] h3 { background: linear-gradient(135deg, #34d399, var(--primary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .service-card[data-service="5"] h3 { background: linear-gradient(135deg, #ff00aa, #a855f7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+        .service-card p {
+            font-size: clamp(0.95rem, 2vw, 1.1rem);
+            color: rgba(255,255,255,0.75);
+            line-height: 1.75;
+            margin-bottom: 1.5rem;
+            max-width: 580px;
+        }
+
+        .service-features {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 0.75rem 1rem;
+            background: rgba(0, 0, 0, 0.35);
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.06);
+            font-size: clamp(0.8rem, 1.8vw, 0.95rem);
+            backdrop-filter: blur(8px);
+            transition: all 0.3s;
+        }
+
+        .feature-item:hover { background: rgba(0,240,255,0.07); border-color: rgba(0,240,255,0.2); }
+
+        .feature-item .icon {
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .service-number {
+            position: absolute;
+            top: 1.2rem; right: 1.8rem;
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(3rem, 8vw, 7rem);
+            font-weight: 900;
+            color: rgba(255,255,255,0.04);
+            line-height: 1;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* SDR badge */
+        .sdr-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.45rem 1rem;
+            background: linear-gradient(135deg, rgba(0,255,136,0.15), rgba(0,240,255,0.15));
+            border: 1px solid rgba(0,255,136,0.35);
+            border-radius: 20px;
+            font-size: 0.82rem;
+            color: #00ff88;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            letter-spacing: 0.5px;
+        }
+
+        /* Service progress dots */
+        .service-dots {
+            position: fixed;
+            right: 1.5rem;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            z-index: 500;
+        }
+
+        .service-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            transition: all 0.4s;
+            cursor: pointer;
+        }
+
+        .service-dot.active {
+            background: var(--primary);
+            box-shadow: 0 0 8px var(--primary);
+            transform: scale(1.4);
+        }
+
+        /* ========== SECTION TITLE ========== */
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 0 1rem;
+        }
+
+        .section-title h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1.6rem, 5vw, 3rem);
+            background: linear-gradient(135deg, #fff, var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.75rem;
+        }
+
+        .section-title p {
+            color: rgba(255,255,255,0.5);
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+        }
+/* ========== ABOUT ========== */
+        .about-section {
+            min-height: auto;
+            padding: 2rem 1.5rem 3rem;
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+
+        .about-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 3rem;
+            align-items: center;
+            width: 100%;
+        }
+
+        .about-visual { position: relative; }
+
+        .orbit-container {
+            width: 100%;
+            max-width: 350px;
+            aspect-ratio: 1;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+        }
+
+        .orbit {
+            position: absolute;
+            border: 1px solid rgba(0, 240, 255, 0.15);
+            border-radius: 50%;
+            animation: rotate 20s linear infinite;
+        }
+
+        .orbit:nth-child(1) { width: 55%; height: 55%; animation-duration: 15s; }
+        .orbit:nth-child(2) { width: 77%; height: 77%; animation-duration: 20s; animation-direction: reverse; }
+        .orbit:nth-child(3) { width: 100%; height: 100%; animation-duration: 25s; }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .orbit-center {
+            width: 90px; height: 90px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 0.95rem;
+            box-shadow: 0 0 50px rgba(0, 240, 255, 0.4);
+            z-index: 1;
+        }
+
+        .orbit-item {
+            position: absolute;
+            width: 48px; height: 48px;
+            background: rgba(10, 10, 15, 0.9);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+
+        .orbit-item:nth-child(5) { top: 0; left: 50%; transform: translateX(-50%); }
+        .orbit-item:nth-child(6) { top: 50%; right: 0; transform: translateY(-50%); }
+        .orbit-item:nth-child(7) { bottom: 0; left: 50%; transform: translateX(-50%); }
+        .orbit-item:nth-child(8) { top: 50%; left: 0; transform: translateY(-50%); }
+
+        .about-content h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            margin-bottom: 1.25rem;
+            background: linear-gradient(135deg, #fff, var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .about-content p {
+            color: rgba(255,255,255,0.7);
+            font-size: clamp(0.95rem, 1.8vw, 1.1rem);
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+        }
+
+        .pillars { display: flex; flex-direction: column; gap: 0.75rem; }
+
+        .pillar-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.9rem 1.2rem;
+            background: rgba(0, 240, 255, 0.05);
+            border: 1px solid rgba(0, 240, 255, 0.1);
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        .pillar-item:hover {
+            background: rgba(0, 240, 255, 0.1);
+            border-color: rgba(0, 240, 255, 0.3);
+            transform: translateX(8px);
+        }
+
+        .pillar-number {
+            width: 36px; height: 36px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        .pillar-text h4 {
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 0.15rem;
+        }
+
+        .pillar-text span {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.82rem;
+        }
+
+        /* ========== CONTACT ========== */
+        .contact-section {
+            min-height: 100vh;
+            padding: 3.5rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .contact-container {
+            max-width: 750px;
+            margin: 0 auto;
+            text-align: center;
+            width: 100%;
+        }
+
+        .contact-container h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1.6rem, 5vw, 3rem);
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #fff, var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .contact-container > p {
+            color: rgba(255,255,255,0.6);
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+            margin-bottom: 2.5rem;
+        }
+
+        .contact-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.25rem;
+        }
+
+        .contact-card {
+            padding: 1.75rem 1.25rem;
+            background: rgba(10, 10, 15, 0.8);
+            border: 1px solid rgba(0, 240, 255, 0.1);
+            border-radius: 15px;
+            transition: all 0.3s;
+        }
+
+        .contact-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 240, 255, 0.1);
+        }
+
+        .contact-card .icon { font-size: 1.8rem; margin-bottom: 0.75rem; }
+
+        .contact-card h4 {
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+            font-size: 0.95rem;
+        }
+
+        .contact-card p {
+            color: rgba(255,255,255,0.7);
+            font-size: 0.9rem;
+            word-break: break-word;
+        }
+
+        /* ========== FOOTER ========== */
+        footer {
+            padding: 2.5rem 1.5rem;
+            border-top: 1px solid rgba(0, 240, 255, 0.1);
+            text-align: center;
+        }
+
+        footer .logo { margin-bottom: 0.75rem; }
+
+        footer p {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.85rem;
+        }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 900px) {
+            .about-container { grid-template-columns: 1fr; text-align: center; }
+            .orbit-container { max-width: 260px; }
+            .orbit-center { width: 70px; height: 70px; font-size: 0.8rem; }
+            .orbit-item { width: 40px; height: 40px; font-size: 1.1rem; }
+            .contact-cards { grid-template-columns: 1fr; max-width: 340px; margin: 0 auto; }
+            .pillar-item:hover { transform: none; }
+            .service-dots { display: none; }
+        }
+
+        @media (max-width: 768px) {
+            nav { padding: 0.9rem 1.2rem; }
+
+            .nav-links {
+                position: fixed;
+                top: 0; right: -100%;
+                width: 75%;
+                height: 100vh;
+                background: rgba(5, 5, 8, 0.98);
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                transition: right 0.4s ease;
+                border-left: 1px solid rgba(0, 240, 255, 0.1);
+                gap: 2.5rem;
+            }
+
+            .nav-links.active { right: 0; }
+            .nav-links a { font-size: 1.15rem; }
+            .menu-toggle { display: flex; }
+
+            .menu-toggle.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+            .menu-toggle.active span:nth-child(2) { opacity: 0; }
+            .menu-toggle.active span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+            .service-content { padding: 1.75rem 1.25rem; }
+            .service-features { grid-template-columns: 1fr; }
+            .service-header { gap: 0.75rem; }
+            .service-icon { width: 50px; height: 50px; font-size: 1.5rem; }
+        }
+
+        @media (max-width: 400px) {
+            .hero h1 { font-size: 2.4rem; }
+            .service-content { padding: 1.4rem 1rem; }
+            .growth-badge { font-size: 0.78rem; padding: 0.3rem 0.7rem; }
+        }
+
+        /* Mobile overlay */
+        .nav-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s;
+        }
+        .nav-overlay.active { opacity: 1; pointer-events: auto; }
+    </style>
+</head>
+<body>
+    <div class="progress-bar" id="progressBar"></div>
+    <canvas id="matrix-canvas"></canvas>
+    <div class="particles" id="particles"></div>
+    <div class="nav-overlay" id="navOverlay"></div>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="logo">LeadsProspect</div>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="https://prospecta.contatte.com.br/auth" class="btn-access">Acessar →</a></li>
+            <li><a href="#home" class="active">Home</a></li>
+            <li><a href="#servicos">Serviços</a></li>
+            <li><a href="#sobre">Sobre</a></li>
+            <li><a href="#contato">Contato</a></li>
+        </ul>
+        <button class="menu-toggle" id="menuToggle" aria-label="Menu">
+            <span></span><span></span><span></span>
+        </button>
+    </nav>
+
+    <!-- Service dots nav -->
+    <div class="service-dots" id="serviceDots">
+        <div class="service-dot" data-index="0"></div>
+        <div class="service-dot" data-index="1"></div>
+        <div class="service-dot" data-index="2"></div>
+        <div class="service-dot" data-index="3"></div>
+        <div class="service-dot" data-index="4"></div>
+    </div>
+
+    <!-- Hero -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <p class="hero-tagline">
+                <span class="typing-text" id="typingEl"></span>
+            </p>
+            <h1>Leads<br>Prospect</h1>
+            <p class="subtitle">Captura de leads <span>B2B</span> com disparo automático e todos os seus WhatsApp em um único lugar.</p>
+        </div>
+        <div class="scroll-indicator">
+            <span>Scroll</span>
+            <div class="mouse"></div>
+        </div>
+    </section>
+
+    <!-- Services Section - Scrollytelling with immersive canvas animations -->
+    <section class="services-section" id="servicos">
+        <div class="services-sticky">
+
+            <!-- Card 1: Captura B2B — floating product cards -->
+            <div class="service-card" data-service="1">
+                <div class="service-canvas-wrap">
+                    <canvas id="canvas-affiliates"></canvas>
+                </div>
+                <div class="service-overlay"></div>
+                <span class="service-number">01</span>
+                <div class="service-content">
+                    <div class="service-header">
+                        <div class="service-icon">🎯</div>
+                        <h3>Captura de Leads B2B</h3>
+                    </div>
+                    <p>Encontre empresas pelo Google Maps e pela base da Receita Federal. CNPJ, sócios, e-mail e WhatsApp confirmado — dados reais, nada inventado. Você escolhe o nicho e a região, o sistema encontra os leads.</p>
+                    <div class="service-features">
+                        <div class="feature-item"><span class="icon">🔍</span><span>Busca por nicho e região (RS, PR, SC)</span></div>
+                        <div class="feature-item"><span class="icon">📄</span><span>CNPJ, sócios e dados da Receita</span></div>
+                        <div class="feature-item"><span class="icon">📧</span><span>E-mail e WhatsApp validado</span></div>
+                        <div class="feature-item"><span class="icon">🧠</span><span>IA que qualifica os melhores leads</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2: Disparo — mensagens com delay e anti-ban -->
+            <div class="service-card" data-service="2">
+                <div class="service-canvas-wrap">
+                    <canvas id="canvas-instagram"></canvas>
+                </div>
+                <div class="service-overlay"></div>
+                <span class="service-number">02</span>
+                <div class="service-content">
+                    <div class="sdr-badge">⚡ SDR Automatizado Incluso</div>
+                    <div class="service-header">
+                        <div class="service-icon">🚀</div>
+                        <h3>Disparo Automático</h3>
+                    </div>
+                    <p>Mensagens humanizadas enviadas no ritmo certo: delays de 10 a 30 minutos, janela comercial, proteção anti-ban e rotação de chips. A ZIA conduz a conversa com SPIN e te avisa quando o lead está quente.</p>
+                    <div class="service-features">
+                        <div class="feature-item"><span class="icon">⏱️</span><span>Delays humanizados e anti-ban</span></div>
+                        <div class="feature-item"><span class="icon">🕘</span><span>Janela comercial respeitada</span></div>
+                        <div class="feature-item"><span class="icon">🤖</span><span>IA ZIA com follow-up inteligente</span></div>
+                        <div class="feature-item"><span class="icon">🎯</span><span>Você só entra pra fechar</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 3: Inbox multi-WhatsApp — radar sweep + pins -->
+            <div class="service-card" data-service="3">
+                <div class="service-canvas-wrap">
+                    <canvas id="canvas-maps"></canvas>
+                </div>
+                <div class="service-overlay"></div>
+                <span class="service-number">03</span>
+                <div class="service-content">
+                    <div class="sdr-badge">⚡ SDR Automatizado Incluso</div>
+                    <div class="service-header">
+                        <div class="service-icon">💬</div>
+                        <h3>Inbox Multi-WhatsApp</h3>
+                    </div>
+                    <p>Vários números de WhatsApp em uma única caixa de entrada. Responda, acompanhe e transfira para um humano quando o lead pedir. Tudo em tempo real, sem perder conversa.</p>
+                    <div class="service-features">
+                        <div class="feature-item"><span class="icon">📱</span><span>Vários chips em um só lugar</span></div>
+                        <div class="feature-item"><span class="icon">⚡</span><span>Chat em tempo real</span></div>
+                        <div class="feature-item"><span class="icon">🙋</span><span>Handoff para humano no grupo</span></div>
+                        <div class="feature-item"><span class="icon">📎</span><span>Anexos e histórico da conversa</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 4: Painel — gráfico e métricas -->
+            <div class="service-card" data-service="4">
+                <div class="service-canvas-wrap">
+                    <canvas id="canvas-atendimento"></canvas>
+                </div>
+                <div class="service-overlay"></div>
+                <span class="service-number">04</span>
+                <div class="service-content">
+                    <div class="service-header">
+                        <div class="service-icon">📊</div>
+                        <h3>Painel e Resultados</h3>
+                    </div>
+                    <p>Acompanhe leads enriquecidos, campanhas, fila de disparo e conversas em um painel simples. Menus por plano, métricas e consulta CNPJ integrada — no computador ou no celular.</p>
+                    <div class="service-features">
+                        <div class="feature-item"><span class="icon">📈</span><span>Métricas e funil em tempo real</span></div>
+                        <div class="feature-item"><span class="icon">🔍</span><span>Consulta CNPJ própria</span></div>
+                        <div class="feature-item"><span class="icon">📱</span><span>PWA instalável no celular</span></div>
+                        <div class="feature-item"><span class="icon">🔐</span><span>Planos e permissões por perfil</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 5: Enriquecimento — ficha sendo preenchida com dados reais -->
+            <div class="service-card" data-service="5">
+                <div class="service-canvas-wrap">
+                    <canvas id="canvas-enriquecimento"></canvas>
+                </div>
+                <div class="service-overlay"></div>
+                <span class="service-number">05</span>
+                <div class="service-content">
+                    <div class="sdr-badge">✓ DADOS REAIS — NADA INVENTADO</div>
+                    <div class="service-header">
+                        <div class="service-icon">📇</div>
+                        <h3>Enriquecimento com Dados Reais</h3>
+                    </div>
+                    <p>CNPJ, razão social e sócios vêm da Receita Federal. E-mail e telefone são localizados e o WhatsApp é confirmado antes de entrar na fila. Se não encontrar, deixa em branco — você nunca fala com um contato falso.</p>
+                    <div class="service-features">
+                        <div class="feature-item"><span class="icon">🏛️</span><span>CNPJ e sócios da Receita</span></div>
+                        <div class="feature-item"><span class="icon">✉️</span><span>E-mail e telefone reais</span></div>
+                        <div class="feature-item"><span class="icon">✅</span><span>WhatsApp confirmado</span></div>
+                        <div class="feature-item"><span class="icon">🚫</span><span>Sem dado inventado</span></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- About -->
+    <section class="about-section" id="sobre">
+        <div class="about-container">
+            <div class="about-visual reveal-left">
+                <div class="orbit-container">
+                    <div class="orbit"></div>
+                    <div class="orbit"></div>
+                    <div class="orbit"></div>
+                    <div class="orbit-center">LEADS</div>
+                    <div class="orbit-item">🌐</div>
+                    <div class="orbit-item">⚙️</div>
+                    <div class="orbit-item">📍</div>
+                    <div class="orbit-item">🤖</div>
+                </div>
+            </div>
+            <div class="about-content reveal-right">
+                <h2>Sobre o LeadsProspect</h2>
+                <p>O <strong style="color:var(--primary)">LeadsProspect</strong> é a plataforma da <strong style="color:var(--primary)">Contatte/Zplug</strong> que transforma prospecção manual em um sistema inteligente: captura B2B, enriquecimento com dados reais, disparo automatizado e inbox multi-WhatsApp — trabalhando 24 horas por dia, 7 dias por semana.</p>
+                <p>A Zplug atua em três pilares fundamentais:</p>
+                <div class="pillars">
+                    <div class="pillar-item">
+                        <div class="pillar-number">1</div>
+                        <div class="pillar-text">
+                            <h4>Google Meu Negócio</h4>
+                            <span>Gestão completa da presença local</span>
+                        </div>
+                    </div>
+                    <div class="pillar-item">
+                        <div class="pillar-number">2</div>
+                        <div class="pillar-text">
+                            <h4>Sites e Sistemas Web</h4>
+                            <span>Desenvolvimento sob medida</span>
+                        </div>
+                    </div>
+                    <div class="pillar-item" style="border-color:rgba(0,240,255,0.3);background:rgba(0,240,255,0.08)">
+                        <div class="pillar-number">3</div>
+                        <div class="pillar-text">
+                            <h4>LeadsProspect (Contatte)</h4>
+                            <span>Soluções inteligentes de automação</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact -->
+    <section class="contact-section" id="contato">
+        <div class="contact-container">
+            <h2 class="reveal">Pronto para capturar mais e melhor?</h2>
+            <p class="reveal">Crie sua conta, configure seu nicho e região e deixe o LeadsProspect trabalhar por você.</p>
+            <div class="contact-cards">
+                <div class="contact-card reveal-scale" style="transition-delay:0.1s">
+                    <div class="icon">📧</div>
+                    <h4>E-mail</h4>
+                    <p>contato@zplug.com.br</p>
+                </div>
+                <div class="contact-card reveal-scale" style="transition-delay:0.2s">
+                    <div class="icon">📱</div>
+                    <h4>WhatsApp</h4>
+                    <p>(51) 9 8133-6191</p>
+                </div>
+                <div class="contact-card reveal-scale" style="transition-delay:0.3s">
+                    <div class="icon">🚀</div>
+                    <h4>Acesso ao sistema</h4>
+                    <p><a href="https://prospecta.contatte.com.br/auth" style="color:var(--primary);font-weight:700">prospecta.contatte.com.br →</a></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="logo">LeadsProspect</div>
+        <p>Uma solução Contatte / Zplug &copy; 2026. Todos os direitos reservados.</p>
+    </footer>
+
+    <script>
+    // ============================================================
+    //  MATRIX BACKGROUND
+    // ============================================================
+    const matrixCanvas = document.getElementById('matrix-canvas');
+    const mctx = matrixCanvas.getContext('2d');
+    function resizeMatrix() {
+        matrixCanvas.width = window.innerWidth;
+        matrixCanvas.height = window.innerHeight;
+    }
+    resizeMatrix();
+    const chars = 'LEADSPROSPECT01アイウエオカキクケコサシスセソB2B';
+    const fontSize = 13;
+    let cols = Math.floor(matrixCanvas.width / fontSize);
+    let drops = Array(cols).fill(1);
+    function drawMatrix() {
+        mctx.fillStyle = 'rgba(5,5,8,0.06)';
+        mctx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+        mctx.fillStyle = '#00f0ff';
+        mctx.font = `${fontSize}px monospace`;
+        for (let i = 0; i < drops.length; i++) {
+            const char = chars[Math.floor(Math.random() * chars.length)];
+            mctx.globalAlpha = Math.random() * 0.4 + 0.05;
+            mctx.fillText(char, i * fontSize, drops[i] * fontSize);
+            if (drops[i] * fontSize > matrixCanvas.height && Math.random() > 0.975) drops[i] = 0;
+            drops[i]++;
+        }
+        mctx.globalAlpha = 1;
+    }
+    setInterval(drawMatrix, 55);
+    window.addEventListener('resize', () => {
+        resizeMatrix();
+        cols = Math.floor(matrixCanvas.width / fontSize);
+        drops = Array(cols).fill(1);
+    });
+
+    // ============================================================
+    //  FLOATING PARTICLES
+    // ============================================================
+    const particlesContainer = document.getElementById('particles');
+    for (let i = 0; i < 20; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.animationDelay = Math.random() * 12 + 's';
+        p.style.animationDuration = (Math.random() * 10 + 12) + 's';
+        particlesContainer.appendChild(p);
+    }
+
+    // ============================================================
+    //  TYPING HERO
+    // ============================================================
+    const typingEl = document.getElementById('typingEl');
+    const words = ['CAPTURA DE LEADS B2B', 'DISPARO AUTOMÁTICO', 'INBOX MULTI-WHATSAPP', 'QUALIFICAÇÃO COM IA'];
+    let wIdx = 0, cIdx = 0, deleting = false;
+    function typeEffect() {
+        const word = words[wIdx];
+        if (!deleting) {
+            typingEl.textContent = word.substring(0, cIdx + 1);
+            cIdx++;
+            if (cIdx === word.length) { deleting = true; setTimeout(typeEffect, 1800); return; }
+        } else {
+            typingEl.textContent = word.substring(0, cIdx - 1);
+            cIdx--;
+            if (cIdx === 0) { deleting = false; wIdx = (wIdx + 1) % words.length; }
+        }
+        setTimeout(typeEffect, deleting ? 50 : 80);
+    }
+    setTimeout(typeEffect, 1200);
+
+    // ============================================================
+    //  PROGRESS BAR
+    // ============================================================
+    const progressBar = document.getElementById('progressBar');
+    function updateProgress() {
+        const scrollTop = window.scrollY;
+        const docH = document.documentElement.scrollHeight - window.innerHeight;
+        progressBar.style.width = (scrollTop / docH * 100) + '%';
+    }
+
+    // ============================================================
+    //  MOBILE MENU
+    // ============================================================
+    const menuToggle = document.getElementById('menuToggle');
+    const navLinks   = document.getElementById('navLinks');
+    const navOverlay = document.getElementById('navOverlay');
+    function closeMenu() {
+        menuToggle.classList.remove('active');
+        navLinks.classList.remove('active');
+        navOverlay.classList.remove('active');
+    }
+    menuToggle.addEventListener('click', () => {
+        const open = navLinks.classList.contains('active');
+        if (open) closeMenu();
+        else {
+            menuToggle.classList.add('active');
+            navLinks.classList.add('active');
+            navOverlay.classList.add('active');
+        }
+    });
+    navOverlay.addEventListener('click', closeMenu);
+    document.querySelectorAll('.nav-links a').forEach(l => l.addEventListener('click', closeMenu));
+
+    // ============================================================
+    //  HERO VISIBLE
+    // ============================================================
+    window.addEventListener('load', () => {
+        document.querySelector('.hero-content').classList.add('visible');
+    });
+
+    // ============================================================
+    //  REVEAL ON SCROLL
+    // ============================================================
+    const revealEls = document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale');
+    function checkReveal() {
+        const vh = window.innerHeight;
+        revealEls.forEach(el => {
+            if (el.getBoundingClientRect().top < vh - 100) el.classList.add('visible');
+        });
+    }
+
+    // ============================================================
+    //  NAV ACTIVE
+    // ============================================================
+    const sections = document.querySelectorAll('section');
+    const navItems = document.querySelectorAll('.nav-links a');
+    function updateNav() {
+        let cur = '';
+        sections.forEach(s => { if (window.scrollY >= s.offsetTop - 320) cur = s.id; });
+        navItems.forEach(l => {
+            l.classList.remove('active');
+            if (l.getAttribute('href') === '#' + cur) l.classList.add('active');
+        });
+    }
+
+    // ============================================================
+    //  SMOOTH SCROLL
+    // ============================================================
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+        a.addEventListener('click', e => {
+            e.preventDefault();
+            const t = document.querySelector(a.getAttribute('href'));
+            if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+    });
+
+    // ============================================================
+    //  SERVICES SCROLLYTELLING
+    // ============================================================
+    const servicesSection = document.querySelector('.services-section');
+    const serviceCards    = document.querySelectorAll('.service-card');
+    const totalServices   = serviceCards.length;
+    const dots            = document.querySelectorAll('.service-dot');
+    let activeCardIndex   = -1;
+
+    function updateServiceCards() {
+        const rect  = servicesSection.getBoundingClientRect();
+        const secH  = servicesSection.offsetHeight;
+        const viewH = window.innerHeight;
+        const progress = Math.max(0, Math.min(1, -rect.top / (secH - viewH)));
+        const idx = Math.min(Math.floor(progress * totalServices), totalServices - 1);
+        const inSection = progress >= 0;
+
+        serviceCards.forEach((card, i) => {
+            card.classList.remove('active', 'passed');
+            if (inSection) {
+                if (i === idx) card.classList.add('active');
+                else if (i < idx) card.classList.add('passed');
+            }
+        });
+
+        dots.forEach((d, i) => {
+            d.classList.toggle('active', inSection && i === idx);
+        });
+
+        if (inSection && idx !== activeCardIndex) {
+            activeCardIndex = idx;
+            startCardAnimation(idx);
+        }
+    }
+
+    // dot click → scroll to that service
+    dots.forEach(dot => {
+        dot.addEventListener('click', () => {
+            const i = parseInt(dot.dataset.index);
+            const secH = servicesSection.offsetHeight;
+            const viewH = window.innerHeight;
+            const targetScroll = servicesSection.offsetTop + (i / totalServices) * (secH - viewH) + 10;
+            window.scrollTo({ top: targetScroll, behavior: 'smooth' });
+        });
+    });
+
+    // ============================================================
+    //  CARD CANVAS ANIMATIONS — unique per service
+    // ============================================================
+
+    const activeAnimations = {};
+
+    function startCardAnimation(idx) {
+        // cancel previous if running
+        Object.keys(activeAnimations).forEach(k => {
+            if (k != idx) {
+                activeAnimations[k] = false;
+            }
+        });
+        activeAnimations[idx] = true;
+
+        if (idx === 0) animateCaptura();
+        if (idx === 1) animateDisparo();
+        if (idx === 2) animateInbox();
+        if (idx === 3) animatePainel();
+        if (idx === 4) animateEnriquecimento();
+    }
+
+    // ---- Helper: fit canvas to its wrapper ----
+    function fitCanvas(canvas) {
+        const wrap = canvas.parentElement;
+        canvas.width  = wrap.offsetWidth  || 960;
+        canvas.height = wrap.offsetHeight || 420;
+    }
+
+    // ==============================================
+    //  CARD 1 — CAPTURA B2B
+    //  Empresas sendo descobertas e virando dados (CNPJ) no centro
+    // ==============================================
+    function animateCaptura() {
+        const canvas = document.getElementById('canvas-affiliates');
+        fitCanvas(canvas);
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width, H = canvas.height;
+        const cx = W * 0.72, cy = H / 2;
+
+        const companies = Array.from({length: 22}, (_, i) => ({
+            x: 30 + Math.random() * (W * 0.55),
+            y: 30 + Math.random() * (H - 60),
+            r: Math.random() * 3 + 2,
+            speed: Math.random() * 0.003 + 0.0015,
+            captured: false,
+            progress: 0,
+            label: ['CLÍNICA','ADVOCACIA','PET SHOP','IMOBILIÁRIA','OFICINA','ACADEMIA'][i % 6],
+        }));
+
+        const records = [];
+        let t = 0;
+
+        function frame() {
+            if (!activeAnimations[0]) return;
+            ctx.clearRect(0, 0, W, H);
+            t += 0.016;
+
+            // linhas de "busca" saindo do centro
+            for (let i = 0; i < 7; i++) {
+                const a = t * 0.5 + (i / 7) * Math.PI * 2;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(cx + Math.cos(a) * W * 0.55, cy + Math.sin(a) * W * 0.55);
+                ctx.strokeStyle = 'rgba(0,240,255,0.05)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            }
+
+            companies.forEach(c => {
+                if (!c.captured) {
+                    const dx = cx - c.x, dy = cy - c.y;
+                    const dist = Math.sqrt(dx*dx + dy*dy);
+                    c.x += dx * c.speed * 6;
+                    c.y += dy * c.speed * 6;
+                    ctx.beginPath();
+                    ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+                    ctx.fillStyle = '#00f0ff';
+                    ctx.globalAlpha = 0.35;
+                    ctx.fill();
+                    ctx.globalAlpha = 1;
+                    if (dist < 45) {
+                        c.captured = true;
+                        records.push({ x: c.x, y: c.y, progress: 0, label: c.label });
+                    }
+                } else {
+                    // volta a posição original
+                    c.x += (c.ox ?? c.x) * 0.001;
+                }
+            });
+
+            // registros CNPJ chegando ao centro
+            for (let i = records.length - 1; i >= 0; i--) {
+                const r = records[i];
+                r.progress += 0.02;
+                const rx = cx + (r.x - cx) * (1 - r.progress);
+                const ry = cy + (r.y - cy) * (1 - r.progress);
+                ctx.beginPath();
+                ctx.roundRect(rx - 34, ry - 11, 68, 22, 5);
+                ctx.fillStyle = 'rgba(0,240,255,0.10)';
+                ctx.strokeStyle = 'rgba(0,240,255,0.5)';
+                ctx.lineWidth = 1;
+                ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#00f0ff';
+                ctx.font = 'bold 8px Rajdhani, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.globalAlpha = Math.min(1, r.progress * 2);
+                ctx.fillText('CNPJ ✓', rx, ry);
+                ctx.globalAlpha = 1;
+                if (r.progress >= 1) records.splice(i, 1);
+            }
+
+            // hub central
+            const pulse = 40 + Math.sin(t * 2) * 4;
+            const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, pulse);
+            g.addColorStop(0, 'rgba(0,240,255,0.45)');
+            g.addColorStop(1, 'rgba(123,47,255,0)');
+            ctx.beginPath(); ctx.arc(cx, cy, pulse, 0, Math.PI*2);
+            ctx.fillStyle = g; ctx.fill();
+            ctx.beginPath(); ctx.arc(cx, cy, 24, 0, Math.PI*2);
+            ctx.fillStyle = 'rgba(5,5,10,0.9)';
+            ctx.fill();
+            ctx.strokeStyle = '#00f0ff'; ctx.lineWidth = 2; ctx.stroke();
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 9px Orbitron, sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('B2B', cx, cy);
+
+            // contador
+            ctx.fillStyle = 'rgba(0,255,136,0.85)';
+            ctx.font = 'bold 11px Orbitron, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('LEADS CAPTURADOS', 24, 30);
+
+            requestAnimationFrame(frame);
+        }
+        frame();
+    }
+
+    // ==============================================
+    //  CARD 2 — DISPARO AUTOMÁTICO
+    //  Mensagens viajando com delay e checagem anti-ban
+    // ==============================================
+    function animateDisparo() {
+        const canvas = document.getElementById('canvas-instagram');
+        fitCanvas(canvas);
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width, H = canvas.height;
+        const trackY = H * 0.55;
+        const msgs = [];
+        let t = 0;
+
+        function spawnMsg() {
+            msgs.push({
+                x: 20,
+                y: trackY + (Math.random() - 0.5) * 25,
+                progress: 0,
+                text: ['Olá! 👋','Tudo bem?','Posso ajudar?','15 min?','Agendado ✅'][Math.floor(Math.random()*5)],
+                sent: false,
+            });
+        }
+        spawnMsg();
+
+        function frame() {
+            if (!activeAnimations[1]) return;
+            ctx.clearRect(0, 0, W, H);
+            t += 0.015;
+
+            // esteira / trilha
+            ctx.beginPath();
+            ctx.moveTo(20, trackY);
+            ctx.lineTo(W - 40, trackY);
+            ctx.strokeStyle = 'rgba(0,240,255,0.15)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([8, 10]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // relógio anti-ban (delay)
+            const wx = W * 0.18, wy = H * 0.22;
+            ctx.beginPath(); ctx.arc(wx, wy, 26, 0, Math.PI*2);
+            ctx.fillStyle = 'rgba(123,47,255,0.12)'; ctx.fill();
+            ctx.strokeStyle = '#7b2fff'; ctx.lineWidth = 2; ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(wx, wy);
+            ctx.lineTo(wx + Math.cos(t*2) * 16, wy + Math.sin(t*2) * 16);
+            ctx.strokeStyle = '#00f0ff'; ctx.lineWidth = 2; ctx.stroke();
+            ctx.fillStyle = '#00f0ff'; ctx.font = 'bold 8px Orbitron, sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('DELAY', wx, wy + 38);
+
+            // selo janela comercial
+            ctx.beginPath();
+            ctx.roundRect(W*0.62, H*0.12, 132, 28, 14);
+            ctx.fillStyle = 'rgba(0,255,136,0.10)';
+            ctx.strokeStyle = 'rgba(0,255,136,0.4)'; ctx.lineWidth = 1;
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#00ff88'; ctx.font = 'bold 10px Rajdhani, sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('JANELA 9h–18h  ✓', W*0.62 + 66, H*0.12 + 14);
+
+            // mensagens viajando
+            if (Math.random() < 0.012 && msgs.length < 6) spawnMsg();
+            for (let i = msgs.length - 1; i >= 0; i--) {
+                const m = msgs[i];
+                m.progress += 0.006;
+                const mx = 20 + (W - 90) * m.progress;
+                const tw = ctx.measureText(m.text).width + 22;
+                ctx.beginPath();
+                ctx.roundRect(mx - tw/2, m.y - 14, tw, 28, 12);
+                ctx.fillStyle = 'rgba(0,240,255,0.14)';
+                ctx.strokeStyle = 'rgba(0,240,255,0.5)'; ctx.lineWidth = 1;
+                ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#fff'; ctx.font = '12px Rajdhani, sans-serif';
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText(m.text, mx, m.y);
+                if (m.progress >= 1) {
+                    // check de enviado
+                    ctx.fillStyle = '#00ff88'; ctx.font = 'bold 16px sans-serif';
+                    ctx.fillText('✓', W - 30, m.y);
+                    msgs.splice(i, 1);
+                }
+            }
+
+            // destino WhatsApp
+            const dx = W - 34, dy = trackY;
+            ctx.beginPath(); ctx.arc(dx, dy, 22, 0, Math.PI*2);
+            ctx.fillStyle = 'rgba(0,255,136,0.12)'; ctx.fill();
+            ctx.strokeStyle = '#00ff88'; ctx.lineWidth = 2; ctx.stroke();
+            ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('💬', dx, dy);
+
+            ctx.fillStyle = 'rgba(123,47,255,0.9)';
+            ctx.font = 'bold 11px Orbitron, sans-serif'; ctx.textAlign = 'left';
+            ctx.fillText('DISPARO AUTOMÁTICO', 24, 30);
+
+            requestAnimationFrame(frame);
+        }
+        frame();
+    }
+
+    // ==============================================
+    //  CARD 3 — INBOX MULTI-WHATSAPP
+    //  Vários chips convergindo para uma caixa única
+    // ==============================================
+    function animateInbox() {
+        const canvas = document.getElementById('canvas-maps');
+        fitCanvas(canvas);
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width, H = canvas.height;
+        const bx = W * 0.68, by = H / 2;
+
+        const chips = Array.from({length: 6}, (_, i) => ({
+            x: 40 + Math.random() * 40,
+            y: 50 + i * ((H - 100) / 5),
+            label: 'CHIP ' + (i + 1),
+            phase: Math.random() * Math.PI * 2,
+        }));
+        const convs = [];
+        let t = 0;
+
+        function frame() {
+            if (!activeAnimations[2]) return;
+            ctx.clearRect(0, 0, W, H);
+            t += 0.016;
+
+            // caixa central (inbox)
+            const bw = Math.min(230, W * 0.3), bh = Math.min(190, H * 0.62);
+            ctx.beginPath();
+            ctx.roundRect(bx - bw/2, by - bh/2, bw, bh, 18);
+            ctx.fillStyle = 'rgba(5,5,10,0.75)';
+            ctx.strokeStyle = 'rgba(0,240,255,0.5)'; ctx.lineWidth = 2;
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#00f0ff'; ctx.font = 'bold 11px Orbitron, sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('INBOX', bx, by - bh/2 + 20);
+
+            // conversas dentro da caixa
+            if (Math.random() < 0.02 && convs.length < 4) {
+                convs.push({ y: by - bh/2 + 42 + Math.random() * (bh - 70), progress: 0, nome: ['Clínica','QSM','Grupo Forte','Consulta'][Math.floor(Math.random()*4)] });
+            }
+            for (let i = convs.length - 1; i >= 0; i--) {
+                const c = convs[i];
+                c.progress += 0.015;
+                ctx.beginPath();
+                ctx.roundRect(bx - bw/2 + 12, c.y, bw - 24, 26, 8);
+                ctx.fillStyle = `rgba(0,240,255,${0.06 + 0.10 * c.progress})`;
+                ctx.strokeStyle = 'rgba(0,240,255,0.25)'; ctx.lineWidth = 1;
+                ctx.fill(); ctx.stroke();
+                ctx.fillStyle = 'rgba(255,255,255,0.85)';
+                ctx.font = '11px Rajdhani, sans-serif'; ctx.textAlign = 'left';
+                ctx.fillText(c.nome + ' · nova mensagem', bx - bw/2 + 20, c.y + 13);
+                if (c.progress >= 1) convs.splice(i, 1);
+            }
+
+            // chips convergindo
+            chips.forEach(c => {
+                c.phase += 0.02;
+                const px = c.x + Math.sin(c.phase) * 8;
+                const py = c.y;
+                ctx.beginPath(); ctx.arc(px, py, 18, 0, Math.PI*2);
+                ctx.fillStyle = 'rgba(0,255,136,0.10)'; ctx.fill();
+                ctx.strokeStyle = '#00ff88'; ctx.lineWidth = 1.5; ctx.stroke();
+                ctx.fillStyle = '#00ff88'; ctx.font = 'bold 8px Orbitron, sans-serif';
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText(c.label, px, py);
+
+                // linha até a inbox
+                ctx.beginPath();
+                ctx.moveTo(px + 20, py);
+                ctx.lineTo(bx - bw/2, by + Math.sin(t + c.phase) * 20);
+                ctx.strokeStyle = 'rgba(0,255,136,0.22)'; ctx.lineWidth = 1;
+                ctx.setLineDash([4, 6]); ctx.stroke(); ctx.setLineDash([]);
+
+                // pacote viajando
+                const pr = ((t * 0.12 + c.phase) % 1);
+                const mx = px + 20 + (bx - bw/2 - px - 20) * pr;
+                const my = py + (by - py) * pr;
+                ctx.beginPath(); ctx.arc(mx, my, 3, 0, Math.PI*2);
+                ctx.fillStyle = '#00f0ff'; ctx.globalAlpha = 0.8;
+                ctx.fill(); ctx.globalAlpha = 1;
+            });
+
+            // badge handoff
+            ctx.beginPath();
+            ctx.roundRect(bx - 62, by + bh/2 - 30, 124, 24, 12);
+            ctx.fillStyle = 'rgba(245,158,11,0.15)';
+            ctx.strokeStyle = 'rgba(245,158,11,0.5)'; ctx.lineWidth = 1;
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 9px Rajdhani, sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('⚠ HANDOFF → GRUPO', bx, by + bh/2 - 18);
+
+            ctx.fillStyle = 'rgba(0,255,136,0.9)';
+            ctx.font = 'bold 11px Orbitron, sans-serif'; ctx.textAlign = 'left';
+            ctx.fillText('MULTI-WHATSAPP', 24, 30);
+
+            requestAnimationFrame(frame);
+        }
+        frame();
+    }
+
+    // ==============================================
+    //  CARD 4 — PAINEL E RESULTADOS
+    //  Gráfico subindo + métricas
+    // ==============================================
+    function animatePainel() {
+        const canvas = document.getElementById('canvas-atendimento');
+        fitCanvas(canvas);
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width, H = canvas.height;
+        const baseY = H * 0.78;
+        let t = 0;
+        const bars = Array.from({length: 10}, () => 0);
+
+        function frame() {
+            if (!activeAnimations[3]) return;
+            ctx.clearRect(0, 0, W, H);
+            t += 0.016;
+
+            // barras crescendo
+            const bw = Math.min(34, W / 16);
+            const gap = bw * 0.7;
+            const startX = W * 0.12;
+            bars.forEach((b, i) => {
+                const target = 30 + Math.sin(i * 0.8 + 1) * 18 + i * 8;
+                bars[i] += (target - b) * 0.03 + Math.sin(t * 2 + i) * 0.4;
+                const h = Math.max(6, bars[i]);
+                const x = startX + i * (bw + gap);
+                const g = ctx.createLinearGradient(0, baseY - h, 0, baseY);
+                g.addColorStop(0, '#00f0ff');
+                g.addColorStop(1, 'rgba(123,47,255,0.25)');
+                ctx.beginPath();
+                ctx.roundRect(x, baseY - h, bw, h, 5);
+                ctx.fillStyle = g; ctx.fill();
+            });
+
+            // linha de tendência
+            ctx.beginPath();
+            for (let i = 0; i <= 40; i++) {
+                const x = startX + (i / 40) * (W * 0.72);
+                const y = baseY - 30 - (i / 40) * (H * 0.34) - Math.sin(t * 2 + i * 0.3) * 6;
+                if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = '#00ff88'; ctx.lineWidth = 2;
+            ctx.shadowBlur = 10; ctx.shadowColor = '#00ff88';
+            ctx.stroke(); ctx.shadowBlur = 0;
+
+            // cards de métrica
+            const metrics = [
+                { label: 'LEADS', value: '1.284' },
+                { label: 'WHATSAPP OK', value: '342' },
+                { label: 'QUALIFICADOS', value: '87' },
+            ];
+            metrics.forEach((m, i) => {
+                const x = W * 0.12 + i * (Math.min(150, W * 0.27));
+                const y = H * 0.12;
+                ctx.beginPath();
+                ctx.roundRect(x, y, Math.min(136, W * 0.25), 62, 12);
+                ctx.fillStyle = 'rgba(0,240,255,0.06)';
+                ctx.strokeStyle = 'rgba(0,240,255,0.25)'; ctx.lineWidth = 1;
+                ctx.fill(); ctx.stroke();
+                ctx.fillStyle = 'rgba(255,255,255,0.5)';
+                ctx.font = 'bold 9px Orbitron, sans-serif'; ctx.textAlign = 'left';
+                ctx.fillText(m.label, x + 12, y + 20);
+                ctx.fillStyle = '#00f0ff';
+                ctx.font = 'bold 22px Orbitron, sans-serif';
+                ctx.fillText(m.value, x + 12, y + 45);
+            });
+
+            ctx.fillStyle = 'rgba(0,240,255,0.9)';
+            ctx.font = 'bold 11px Orbitron, sans-serif'; ctx.textAlign = 'left';
+            ctx.fillText('PAINEL EM TEMPO REAL', 24, 30);
+
+            requestAnimationFrame(frame);
+        }
+        frame();
+    }
+
+
+    // ==============================================
+    //  CARD 5 — ENRIQUECIMENTO COM DADOS REAIS
+    //  Ficha sendo preenchida campo a campo com checks
+    // ==============================================
+    function animateEnriquecimento() {
+        const canvas = document.getElementById('canvas-enriquecimento');
+        fitCanvas(canvas);
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width, H = canvas.height;
+        const bx = W * 0.70, by = H / 2;
+        let t = 0;
+
+        const campos = [
+            { label: 'RAZÃO SOCIAL', value: 'QSM CONSULTORIA LTDA' },
+            { label: 'CNPJ', value: '41.671.102/0001-16' },
+            { label: 'SÓCIO', value: 'ADRIANO VIEIRA DE MATOS' },
+            { label: 'E-MAIL', value: 'contato@qsm.com.br' },
+            { label: 'WHATSAPP', value: '✓ (51) 99800-0151' },
+        ];
+        const preenchidos = campos.map(() => 0);
+
+        function frame() {
+            if (!activeAnimations[4]) return;
+            ctx.clearRect(0, 0, W, H);
+            t += 0.016;
+
+            // origem dos dados (Receita) à esquerda
+            const ox = W * 0.16, oy = H / 2;
+            const pulse = 42 + Math.sin(t * 2) * 5;
+            const g = ctx.createRadialGradient(ox, oy, 0, ox, oy, pulse);
+            g.addColorStop(0, 'rgba(255,0,170,0.35)');
+            g.addColorStop(1, 'rgba(123,47,255,0)');
+            ctx.beginPath(); ctx.arc(ox, oy, pulse, 0, Math.PI*2);
+            ctx.fillStyle = g; ctx.fill();
+            ctx.beginPath(); ctx.arc(ox, oy, 28, 0, Math.PI*2);
+            ctx.fillStyle = 'rgba(5,5,10,0.9)'; ctx.fill();
+            ctx.strokeStyle = '#ff00aa'; ctx.lineWidth = 2; ctx.stroke();
+            ctx.fillStyle = '#fff'; ctx.font = 'bold 10px Orbitron, sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('RECEITA', ox, oy);
+            ctx.fillStyle = 'rgba(255,0,170,0.8)'; ctx.font = 'bold 9px Rajdhani, sans-serif';
+            ctx.fillText('dados oficiais', ox, oy + 42);
+
+            // ficha
+            const fw = Math.min(250, W * 0.42), fh = Math.min(230, H * 0.72);
+            ctx.beginPath();
+            ctx.roundRect(bx - fw/2, by - fh/2, fw, fh, 16);
+            ctx.fillStyle = 'rgba(5,5,10,0.8)';
+            ctx.strokeStyle = 'rgba(255,0,170,0.4)'; ctx.lineWidth = 1.5;
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ff00aa'; ctx.font = 'bold 10px Orbitron, sans-serif';
+            ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+            ctx.fillText('LEAD ENRIQUECIDO', bx - fw/2 + 14, by - fh/2 + 18);
+
+            campos.forEach((c, i) => {
+                const y = by - fh/2 + 44 + i * 34;
+                preenchidos[i] = Math.min(1, preenchidos[i] + 0.004 + (i === 0 ? 0 : 0));
+                // Sequência: só preenche o próximo depois do anterior
+                if (i > 0 && preenchidos[i-1] < 0.98) preenchidos[i] = 0;
+                const p = preenchidos[i];
+
+                ctx.fillStyle = 'rgba(255,255,255,0.06)';
+                ctx.beginPath(); ctx.roundRect(bx - fw/2 + 12, y, fw - 24, 27, 7); ctx.fill();
+                // barra de progresso
+                ctx.fillStyle = 'rgba(0,240,255,0.12)';
+                ctx.beginPath(); ctx.roundRect(bx - fw/2 + 12, y, (fw - 24) * p, 27, 7); ctx.fill();
+
+                ctx.fillStyle = 'rgba(255,255,255,0.45)';
+                ctx.font = 'bold 8px Orbitron, sans-serif';
+                ctx.fillText(c.label, bx - fw/2 + 20, y + 9);
+                ctx.fillStyle = p > 0.9 ? '#00ff88' : 'rgba(255,255,255,0.85)';
+                ctx.font = '11px Rajdhani, sans-serif';
+                ctx.fillText(c.value.substring(0, Math.floor(c.value.length * p)), bx - fw/2 + 20, y + 20);
+                if (p > 0.95) {
+                    ctx.fillStyle = '#00ff88'; ctx.font = 'bold 13px sans-serif';
+                    ctx.textAlign = 'right'; ctx.fillText('✓', bx + fw/2 - 20, y + 14);
+                    ctx.textAlign = 'left';
+                }
+            });
+
+            // partículas viajando da Receita para a ficha
+            if (Math.random() < 0.10) {
+                ctx.beginPath();
+                ctx.arc(ox + 30, oy + (Math.random()-0.5)*30, 3, 0, Math.PI*2);
+                ctx.fillStyle = '#ff00aa'; ctx.globalAlpha = 0.7; ctx.fill(); ctx.globalAlpha = 1;
+            }
+            for (let i = 0; i < 4; i++) {
+                const pr = ((t * 0.2 + i * 0.25) % 1);
+                const mx = ox + 30 + (bx - fw/2 - ox - 30) * pr;
+                const my = oy + Math.sin(t + i) * 15;
+                ctx.beginPath(); ctx.arc(mx, my, 2.5, 0, Math.PI*2);
+                ctx.fillStyle = '#00f0ff'; ctx.globalAlpha = 0.7;
+                ctx.fill(); ctx.globalAlpha = 1;
+            }
+
+            ctx.fillStyle = 'rgba(255,0,170,0.9)';
+            ctx.font = 'bold 11px Orbitron, sans-serif'; ctx.textAlign = 'left';
+            ctx.fillText('DADOS REAIS', 24, 30);
+
+            requestAnimationFrame(frame);
+        }
+        frame();
+    }
+
+    // ============================================================
+    //  MAIN SCROLL HANDLER
+    // ============================================================
+    window.addEventListener('scroll', () => {
+        updateProgress();
+        checkReveal();
+        updateServiceCards();
+        updateNav();
+    }, { passive: true });
+
+    checkReveal();
+    updateServiceCards();
+    </script>
+<script>
+(function () {
+  "use strict";
+  var COR = { primary: "#00f0ff", secondary: "#7b2fff", green: "#00ff88", dark: "#050508" };
+  var REGRAS = [
+    { chaves: ["configurar prompt", "configura o prompt", "como configura o prompt", "prompt da ia", "como monta o prompt", "coloca as redes", "treinar ia", "briefing", "campos do site", "instagram e linkedin da empresa"], resposta: "**Como o prompt da IA e montado:**\n\nVoce **nao escreve prompt nenhum na mao**. E so informar sobre a sua empresa e o sistema monta sozinho:\n\n1. Conte **o que voce vende** e **quem e seu cliente ideal**.\n2. Informe o **ticket medio, diferenciais e o que ja tentou**.\n3. Coloque as **redes da empresa** — site, Instagram, LinkedIn e Google Meu Negocio. O sistema estuda essas fontes para entender o seu negocio.\n4. Com isso ele monta o prompt com a **sua forma de falar**, o jeito do seu cliente e as perguntas certas para descobrir a dor.\n5. Antes de comecar, da para conferir uma **previa** e ajustar se soar robotico.\n\n**Por que isso e importante:** sem essas informacoes a IA fala generico, sem citar sua empresa nem seus diferenciais. Com o briefing certo, ela parece parte do seu time." },
+    { chaves: ["integra", "integracao", "gmail", "outlook", "instagram dm", "telegram", "linkedin", "google agenda"], resposta: "Alem do WhatsApp, a plataforma trabalha com outros canais:\n\n- **E-mail** — sai da sua conta Gmail/Outlook conectada;\n- **Instagram DM** — envia direct pelo seu perfil;\n- **Telegram** — pela sua conta pessoal;\n- **LinkedIn** — busca perfis e envia mensagens na cadencia certa;\n- **Google Agenda** — agenda reuniao quando o lead qualifica.\n\nVoce escolhe quais canais ligar conforme onde seus clientes estao." },
+    { chaves: ["enriquecimento com dados reais", "como configura o enriquecimento", "configurar enriquecimento", "como enriquecer os leads", "enriquecer com dados reais"], resposta: "**Enriquecimento com Dados Reais** — o que o sistema faz por voce:\n\nVoce nao precisa procurar CNPJ, socio ou telefone. O sistema faz isso:\n1. Pega o nome da empresa encontrada.\n2. Busca o **CNPJ na Receita Federal**.\n3. Preenche **razao social e socios** com dados oficiais.\n4. Localiza **e-mail e telefone** e confirma se o numero e mesmo WhatsApp.\n5. So coloca na fila os numeros confirmados.\n\n**A regra de ouro:** se nao encontrar, deixa em branco. Nada e inventado — voce nunca vai falar com um contato falso por causa de dado errado.\n\nTudo isso acontece automaticamente; voce so acompanha o resultado." },
+    { chaves: ["como configura o painel", "configurar painel", "painel e resultados", "como ve os resultados", "metricas", "relatorios"], resposta: "**Painel e Resultados** — o que voce acompanha:\n\nO sistema organiza tudo num painel simples, no computador ou no celular:\n1. Quantos leads foram encontrados e quantos ficaram com dados completos.\n2. Quantas mensagens chegaram e foram lidas.\n3. Quais conversas estao andando e quais viraram oportunidade.\n4. O desempenho de cada numero e canal.\n\n**Para que serve:** voce nao fica no escuro. Da para ver o que esta dando certo e onde ajustar, sem planilha paralela.\n\nO painel tambem funciona como aplicativo no celular — voce acompanha de onde estiver." },
+    { chaves: ["como configura o inbox", "configurar inbox", "inbox multi whatsapp","inbox multi-whatsapp","multi-whatsapp", "como responder pelo inbox", "caixa unica"], resposta: "**Inbox Multi-WhatsApp** — como funciona para voce:\n\nMesmo que sua empresa tenha varios numeros de WhatsApp, todas as conversas aparecem **juntas num unico lugar**. Voce nao precisa ficar trocando de aparelho ou de app.\n\n1. As respostas chegam em tempo real.\n2. A IA conversa primeiro e identifica o interesse do lead.\n3. Quando o cliente pede para falar com uma pessoa, o sistema **para de responder sozinho** e avisa seu time.\n4. O lead recebe uma mensagem curta dizendo que alguem vai atende-lo.\n\n**O resultado:** nenhuma conversa se perde e seu time so entra quando realmente vale a pena." },
+    { chaves: ["como configura o disparo", "configurar disparo", "disparo automatico", "como disparar", "configurar anti ban", "delays"], resposta: "**Disparo Automatico** — o que o sistema faz por voce:\n\nEle escreve e envia a primeira mensagem para cada lead, **um por vez**, como uma pessoa faria:\n\n1. Pausas de **10 a 30 minutos** entre um contato e outro.\n2. So envia em **horario comercial** (9h as 18h).\n3. Respeita limite diario e alterna entre numeros quando ha mais de um.\n4. Parte das mensagens sai como nota de voz, para parecer natural.\n5. A IA continua a conversa e so chama seu time quando o lead demonstra interesse.\n\n**Por que isso importa:** evita que o numero seja bloqueado e faz a mensagem chegar como se fosse de uma pessoa, nao de um robô de disparo em massa." },
+    { chaves: ["como configura a captura", "configurar captura", "captura de leads b2b", "como buscar leads", "configurar maps"], resposta: "**Captura de Leads B2B** — como o sistema encontra clientes:\n\nEm vez da sua equipe garimpar empresa por empresa, voce define o perfil e o sistema procura:\n\n1. Voce diz **o que vende** e **onde quer atuar** (nicho e regiao).\n2. Ele varre **Google Maps, Instagram, LinkedIn e grupos de WhatsApp**.\n3. Encontra empresas com perfil parecido com o seu cliente ideal.\n4. Ja aproveita para puxar CNPJ, socios e contatos.\n5. Se quiser, deixa isso rodando todos os dias automaticamente.\n\n**Exemplo:** 'clinicas de estetica em Porto Alegre' — quanto mais especifico, melhor o resultado.\n\n**O ganho:** sua equipe para de perder tempo procurando e passa a falar com gente que tem chance real de comprar." },
+    { chaves: ["oi", "ola", "bom dia", "boa tarde", "boa noite", "ajuda", "menu", "quem e voces", "oque voces fazem", "duvida", "pergunta", "socorro"], resposta: "Ola! 👋 Sou o assistente da **LeadsProspect**. Estou aqui para explicar **o que e o sistema, para que serve e como ele funciona**.\n\nPosso te mostrar:\n1. **O que e** e para que serve\n2. **Para quem e** indicado\n3. **Como funciona** — busca, enriquecimento e disparo\n4. **O que resolve** no dia a dia\n5. **Recursos** — WhatsApp, inbox, IA e painel\n6. **Duvidas** sobre dados reais e seguranca\n\nO que voce quer entender melhor?" },
+    { chaves: ["o que e", "o que fazem", "sobre", "produto", "plataforma", "lead prospect", "leadsprospect", "como funciona", "como que funciona", "funciona", "me explica", "explica ai", "explique"], resposta: "A **LeadsProspect** e um sistema feito para **encontrar clientes B2B e dar o primeiro contato** de forma automatica.\n\nPense nela como uma assistente de prospeccao que trabalha o dia todo:\n1. Ela **procura empresas** com o perfil que voce definiu (nicho e regiao).\n2. **Completa os dados** dessas empresas com CNPJ, socios, e-mail e WhatsApp confirmado — tudo obtido de fontes reais.\n3. **Escreve e envia a primeira mensagem** de um jeito natural, respeitando pausas e horarios.\n4. **Guarda as respostas** num inbox unico e chama uma pessoa quando o lead pede atendimento humano.\n\nOu seja: ela faz a parte repetitiva de procurar e abordar, para o tempo de voces ser usado para conversar de verdade." },
+    { chaves: ["para quem", "publico", "público", "indicado", "serve para", "pra que serve", "para que serve", "serve", "para que e", "pra que e"], resposta: "O sistema e indicado para **empresas que precisam encontrar clientes B2B ativamente** em vez de esperar indicacao.\n\nFunciona bem para:\n- prestadores de servico local (clinicas, escritorios, oficinas);\n- empresas que vendem para outras empresas (B2B);\n- equipes comerciais que gastam muito tempo procurando contato;\n- negocios que querem responder rapido e nao conseguem fora do horario.\n\nSe a sua empresa hoje depende so de indicacao ou de propaganda paga, o sistema entra para **trazer e aquecer contatos novos** de forma organizada." },
+    { chaves: ["o que resolve", "problema", "dificuldade", "perco tempo", "perder tempo", "nao consigo encontrar", "nao recebo"], resposta: "O sistema resolve quatro dores comuns:\n\n1. **Demora para encontrar clientes** — em vez de garimpar cidade por cidade, voce define o perfil e ele traz as empresas.\n2. **Contato incompleto** — completa CNPJ, socio, e-mail e WhatsApp com dados reais, deixando em branco o que nao acha.\n3. **Resposta lenta** — a primeira mensagem sai na hora, com pausas naturais, e a IA continua a conversa.\n4. **Conversa perdida** — tudo fica num inbox unico, e seu time e avisado quando alguem pede humano.\n\nResumindo: ele tira o trabalho repetitivo da prospeccao para a equipe focar em fechar." },
+    { chaves: ["captura", "b2b", "encontrar clientes", "buscar leads", "prospeccao", "prospecção"], resposta: "Captura B2B e encontrar empresas que tem chance real de comprar de voce.\n\nO sistema busca em varias fontes:\n- **Google Maps** — empresas locais pelo nicho e cidade\n- **Instagram** — seguidores e engajadores de perfis do seu mercado\n- **LinkedIn** — tomadores de decisao (socio, gerente, diretor)\n- **Grupos de WhatsApp** — participantes de grupos do seu setor\n- **CNPJ / Receita** — dados oficiais da empresa\n\nVoce define o que procura e onde. O sistema encontra e ja deixa pronto para abordar." },
+    { chaves: ["disparo", "dispara", "disparar", "enviar mensagem", "enviar mensagens", "automatico", "automaticamente", "whatsapp", "mensagem", "mensagens", "envio"], resposta: "O disparo e automatico, mas parece humano:\n\n1. As mensagens sao enviadas **uma por vez**.\n2. Ha **pausas de 10 a 30 minutos** entre elas — nada de centenas de mensagens de uma vez.\n3. Respeita **horario comercial** (9h as 18h).\n4. Usa **roteamento de chips** e notas de voz para parecer natural.\n5. A IA conduz a conversa com perguntas consultivas e so chama seu time quando o lead esta quente.\n\nTudo isso protege seus numeros de bloqueio e faz a mensagem chegar como se fosse uma pessoa real." },
+    { chaves: ["enriquec", "cnpj", "socio", "dados reais", "receita", "whatsapp confirmado", "email"], resposta: "Aqui tem uma regra importante: **nada e inventado**.\n\nO sistema pega o nome da empresa e busca o **CNPJ na Receita Federal**. Com o CNPJ ele preenche razao social e socios. Depois procura e-mail e telefone e confirma se o numero e realmente WhatsApp.\n\nSe nao encontrar, o campo fica **em branco**. Preferimos deixar vazio a colocar dado errado — assim voce nunca aborda um contato falso.\n\nO resultado e um lead com informacoes confiaveis, pronto para a conversa." },
+    { chaves: ["inbox", "caixa de entrada", "conversa", "humano", "atendente", "responder", "tempo real"], resposta: "Todas as respostas chegam num **inbox unico**, mesmo que voce tenha varios numeros de WhatsApp.\n\nVoce ve quem respondeu em tempo real e pode responder dali mesmo. Quando o cliente pede para falar com uma pessoa, o sistema para de responder automaticamente e avisa seu time no grupo — com nome, telefone e a ultima mensagem.\n\nNenhuma conversa se perde no meio do caminho." },
+    { chaves: ["ia", "inteligencia artificial", "robo", "zya", "qualificar", "spin"], resposta: "A IA (ZIA) trabalha como uma SDR: ela inicia a conversa, faz perguntas consultivas e descobre se o lead tem interesse real.\n\nEla usa a tecnica **SPIN** — situacao, problema, implicacao e necessidade — para entender a dor antes de falar de solucao.\n\nQuando o lead demonstra interesse, reclama ou pede humano, ela te avisa. E voce pode **treinar a IA** com o seu negocio para ela falar do seu jeito, com sua persona e seus diferenciais." },
+    { chaves: ["preco", "quanto custa", "valor", "plano", "assinatura", "pagamento", "gratis"], resposta: "Aqui no chat eu explico **como o sistema funciona e o que ele faz**. Sobre valores e planos, o time da Contatte pode te dar as informacoes certas para o seu caso.\n\n📱 WhatsApp: **(51) 9 8133-6191**\n✉️ E-mail: **contato@zplug.com.br**\n\nEnquanto isso, quer que eu explique alguma parte do sistema? Posso falar da busca, do enriquecimento, do disparo ou do inbox." },
+    { chaves: ["comecar", "começar", "como usar", "primeiro passo", "teste", "demo", "experimentar", "acessar"], resposta: "O sistema e usado assim:\n\n1. Voce conta **o que faz e quem e seu cliente ideal** — isso orienta a busca e a forma de falar.\n2. Escolhe **o nicho e a regiao** onde quer encontrar empresas.\n3. Conecta **um numero de WhatsApp** para o envio.\n4. Confere o **briefing e o prompt** para a IA falar do seu jeito.\n5. Executa com **poucos leads primeiro**, ve como saiu, e so depois aumenta.\n\n👉 Acesso ao sistema: **https://prospecta.contatte.com.br/auth**\n\nQuer que eu detalhe algum desses passos?" },
+    { chaves: ["contato", "falar", "whatsapp da empresa", "e-mail", "email", "telefone", "atendimento"], resposta: "Se ficou alguma duvida sobre **o que e o sistema ou para que serve**, fale com o time:\n\n📱 **WhatsApp:** (51) 9 8133-6191\n✉️ **E-mail:** contato@zplug.com.br\n📍 Canoas, RS\n\nPara ver a plataforma por dentro: **https://prospecta.contatte.com.br/auth**\n\nPode perguntar sem compromisso — estou aqui para explicar, nao para vender." },
+    { chaves: ["relatorio", "metrica", "resultado", "acompanhar", "painel", "dashboard"], resposta: "O painel mostra o que esta acontecendo de verdade:\n\n- quantos leads foram encontrados e enriquecidos;\n- quantas mensagens foram entregues e lidas;\n- quais conversas estao ativas, qualificadas ou aguardando humano;\n- o desempenho de cada numero e canal.\n\nAssim voce sabe onde investir e onde ajustar, em vez de ficar no escuro." },
+    { chaves: ["seguro", "seguranca", "bloquear", "banimento", "anti ban", "risco", "chip"], resposta: "Seguranca e uma prioridade. O sistema foi feito para **nao queimar seus numeros**:\n\n- pausas aleatorias entre envios (10 a 30 min);\n- horario comercial respeitado;\n- limite diario de mensagens;\n- rotacao entre chips;\n- notas de voz em parte dos envios.\n\nSe um numero nao e WhatsApp, ele nao entra na fila. Voce nao gasta tentativa em contato invalido." },
+  ];
+  var FALLBACK = "Nao tenho essa resposta pronta ainda, mas o time pode te ajudar a entender 😊\n\n📱 WhatsApp: **(51) 9 8133-6191**\n✉️ E-mail: **contato@zplug.com.br**\n\nOu reformule a pergunta — por exemplo: 'como funciona?', 'quanto custa?' ou 'como comecar?'.";
+  function norm(s) { return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim(); }
+  function responder(texto) {
+    var p = norm(texto); if (!p) return FALLBACK;
+    var melhor = null;
+    for (var i = 0; i < REGRAS.length; i++) {
+      var n = 0;
+      for (var k = 0; k < REGRAS[i].chaves.length; k++) {
+        var key = norm(REGRAS[i].chaves[k]);
+        if (key.length <= 4) {
+          if (new RegExp("(^|[^a-z0-9])" + key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^a-z0-9]|$)").test(p)) n++;
+        } else if (p.indexOf(key) >= 0) n++;
+      }
+      if (n > 0 && (!melhor || n > melhor.n)) melhor = { n: n, resposta: REGRAS[i].resposta };
+    }
+    return melhor ? melhor.resposta : FALLBACK;
+  }
+  function md(t) {
+    return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>")
+      .replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noreferrer" style="color:'+COR.primary+'">$1</a>')
+      .replace(/\n/g,"<br>");
+  }
+  var css = document.createElement("style");
+  css.textContent = [
+    ".chat-embed{max-width:760px;margin:0 auto;padding:1rem}",
+    ".chat-embed-title{font-family:'Orbitron',sans-serif;font-size:clamp(1.3rem,3vw,2rem);text-align:center;margin-bottom:.5rem;background:linear-gradient(135deg,#fff,#00f0ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}",
+    ".chat-embed-sub{text-align:center;color:rgba(255,255,255,.55);font-size:.95rem;margin-bottom:1.5rem}",
+    ".lp-chat-box{border-radius:18px;overflow:hidden;background:#050508;border:1px solid rgba(0,240,255,.35);box-shadow:0 18px 50px rgba(0,0,0,.45);font-family:'Rajdhani',system-ui,sans-serif;display:flex;flex-direction:column;height:520px}",
+    "#lp-chat-head{padding:13px 16px;background:linear-gradient(135deg,rgba(0,240,255,.16),rgba(123,47,255,.16));border-bottom:1px solid rgba(0,240,255,.2);display:flex;align-items:center;justify-content:space-between}",
+    "#lp-chat-head b{color:#fff;font-size:1.02rem}",
+    "#lp-chat-head small{display:block;color:#00ff88;font-size:.75rem}",
+    "#lp-chat-body{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}",
+    "#lp-chat-body .msg{max-width:88%;padding:10px 13px;border-radius:13px;font-size:.92rem;line-height:1.5;color:#eafff2}",
+    "#lp-chat-body .bot{align-self:flex-start;background:rgba(0,240,255,.09);border:1px solid rgba(0,240,255,.22)}",
+    "#lp-chat-body .user{align-self:flex-end;background:rgba(123,47,255,.22);border:1px solid rgba(123,47,255,.4)}",
+    "#lp-chat-body .typing{color:rgba(255,255,255,.5);font-size:.8rem}",
+    ".lp-chat-sugestoes{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px}",
+    ".lp-chat-chip{background:rgba(0,240,255,.08);border:1px solid rgba(0,240,255,.3);border-radius:99px;color:#d7f9ff;font-size:.78rem;padding:6px 11px;cursor:pointer;transition:.2s;font-family:inherit}",
+    ".lp-chat-chip:hover{background:rgba(0,240,255,.2);border-color:#00f0ff;transform:translateY(-1px)}",
+    "#lp-chat-form{display:flex;gap:8px;padding:12px;border-top:1px solid rgba(0,240,255,.18)}",
+    "#lp-chat-input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid rgba(0,240,255,.3);background:rgba(255,255,255,.04);color:#fff;outline:none;font-family:inherit;font-size:.92rem}",
+    "#lp-chat-send{border:0;border-radius:10px;padding:0 16px;cursor:pointer;font-weight:700;background:linear-gradient(135deg,#00f0ff,#7b2fff);color:#050508}",
+    "@media(max-width:480px){.lp-chat-box{height:460px}}"
+  ].join("\n");
+  document.head.appendChild(css);
+  var sec=document.createElement("section");
+  sec.className="chat-embed";
+  sec.id="chat";
+  sec.innerHTML='<h2 class="chat-embed-title">Tire suas dúvidas</h2>'+
+    '<p class="chat-embed-sub">Pergunte o que é o LeadsProspect, para que serve e como funciona — sem compromisso.</p>'+
+    '<div class="lp-chat-box"><div id="lp-chat-head"><div><b>LeadsProspect · Ajuda</b><small>● Online agora</small></div></div>'+
+    '<div id="lp-chat-body"></div>'+
+    '<div class="lp-chat-sugestoes" id="lp-chat-sugestoes">'+
+      ['O que é?','Como funciona?','Para que serve?','Captura de leads','Como configura o prompt?','Quanto custa?']
+        .map(function(q){return '<button type="button" class="lp-chat-chip" data-q="'+q+'">'+q+'</button>';}).join('')+
+    '</div>'+
+    '<form id="lp-chat-form"><input id="lp-chat-input" placeholder="Ex: como funciona?" autocomplete="off">'+
+    '<button id="lp-chat-send" type="submit">Enviar</button></form></div>';
+  var sobre=document.querySelector(".about-section");
+  if(sobre) sobre.parentNode.insertBefore(sec,sobre); else document.body.appendChild(sec);
+  var win=sec;
+  var body=win.querySelector("#lp-chat-body"), input=win.querySelector("#lp-chat-input"), form=win.querySelector("#lp-chat-form");
+  function add(t,q){var d=document.createElement("div");d.className="msg "+q;d.innerHTML=md(t);body.appendChild(d);body.scrollTop=body.scrollHeight;}
+  add("Ola! 👋 Sou o assistente da **LeadsProspect**. Estou aqui para explicar **o que e o sistema, para que serve e como funciona**. Pode perguntar sem compromisso — o que voce quer entender primeiro?","bot");
+  function enviar(t){
+    t=String(t||"").trim(); if(!t) return;
+    input.value=""; add(t,"user");
+    var d=document.createElement("div"); d.className="typing"; d.textContent="digitando...";
+    body.appendChild(d); body.scrollTop=body.scrollHeight;
+    setTimeout(function(){ d.remove(); add(responder(t),"bot"); },450);
+  }
+  form.addEventListener("submit",function(e){e.preventDefault();enviar(input.value);});
+  document.querySelectorAll("#lp-chat-sugestoes .lp-chat-chip").forEach(function(b){
+    b.addEventListener("click",function(){ enviar(b.getAttribute("data-q")); });
+  });
+})();
+
+</script>
+</body>
+</html>
